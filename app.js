@@ -209,8 +209,9 @@ function labContent(l) {
     <div class="lab-heading"><h2>Laboratório de código</h2><p>${esc(l.lab.task)}</p>
     ${l.lab.contract?.length ? `<div class="lab-contract" id="lab-contract"><strong>O que o verificador espera</strong>
       <ul>${l.lab.contract.map(line => `<li><code>${esc(line)}</code></li>`).join("")}</ul></div>` : ""}
-    <span class="subtle">${esc(languageNames[l.lab.language])} · ${hosted && l.lab.language === "powershell" ? "Execute este laboratório na edição local." : "Ctrl+Enter executa o código" + (l.lab.language === "sql" ? " · Banco reiniciado a cada execução" : " · Pasta temporária por execução")}</span></div>
-    <div class="editor"><div id="lines" class="lines" aria-hidden="true"></div><div class="editor-box"><pre id="code-paint" class="code-paint" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Editor do laboratório"${l.lab.contract?.length ? ' aria-describedby="lab-contract"' : ""}>${esc(shown)}</textarea></div></div>
+    <span class="subtle">${esc(languageNames[l.lab.language])} · ${hosted && l.lab.language === "powershell" ? "Execute este laboratório na edição local." : "Ctrl+Enter executa o código" + (l.lab.language === "sql" ? " · Banco reiniciado a cada execução" : " · Pasta temporária por execução")}</span>
+    <div id="code-help" class="code-help"><kbd>Ctrl</kbd>+<kbd>Espaço</kbd> abre sugestões · <kbd>Tab</kbd> aceita</div></div>
+    <div class="editor"><div id="lines" class="lines" aria-hidden="true"></div><div class="editor-box"><pre id="code-paint" class="code-paint" aria-hidden="true"></pre><textarea id="code" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Editor do laboratório" aria-describedby="code-help${l.lab.contract?.length ? ' lab-contract' : ''}">${esc(shown)}</textarea></div></div>
     <div class="toolbar">
     ${hosted && l.lab.language === "powershell" ? '<a class="btn primary" href="./Instituto_Python.zip">Baixar edição Windows</a>' : button("Executar","play",'data-action="run"',"primary") + button("Verificar","checks",'data-action="check"')}
     ${button("Avaliar com IA","spark",'data-action="grade-code"',"soft")}
@@ -331,7 +332,11 @@ function render() {
   renderTopbar();
   const renderers = {inicio:renderHome,trilha:renderTrack,aula:renderLesson,revisao:renderReviews,historico:renderHistory,ajustes:renderSettings};
   $("main").innerHTML = renderers[route[0]]();
-  if (route[0] === "aula") paint();
+  const editor = $("code");
+  if (editor) {
+    paint();
+    LabIntelliSense.attach(editor, currentLesson().lab.language);
+  }
 }
 function changeTab(tab) {
   if (tab !== "estudo" && tab !== "pratica") return;
