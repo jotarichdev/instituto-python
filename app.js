@@ -207,8 +207,10 @@ function labContent(l) {
   const shown = draft?.code ?? p.code ?? l.lab.starter;
   return `<section class="panel lab" aria-label="Laboratório de código">
     <div class="lab-heading"><h2>Laboratório de código</h2><p>${esc(l.lab.task)}</p>
+    ${l.lab.contract?.length ? `<div class="lab-contract" id="lab-contract"><strong>O que o verificador espera</strong>
+      <ul>${l.lab.contract.map(line => `<li><code>${esc(line)}</code></li>`).join("")}</ul></div>` : ""}
     <span class="subtle">${esc(languageNames[l.lab.language])} · ${hosted && l.lab.language === "powershell" ? "Execute este laboratório na edição local." : "Ctrl+Enter executa o código" + (l.lab.language === "sql" ? " · Banco reiniciado a cada execução" : " · Pasta temporária por execução")}</span></div>
-    <div class="editor"><div id="lines" class="lines" aria-hidden="true"></div><div class="editor-box"><pre id="code-paint" class="code-paint" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Editor do laboratório">${esc(shown)}</textarea></div></div>
+    <div class="editor"><div id="lines" class="lines" aria-hidden="true"></div><div class="editor-box"><pre id="code-paint" class="code-paint" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Editor do laboratório"${l.lab.contract?.length ? ' aria-describedby="lab-contract"' : ""}>${esc(shown)}</textarea></div></div>
     <div class="toolbar">
     ${hosted && l.lab.language === "powershell" ? '<a class="btn primary" href="./Instituto_Python.zip">Baixar edição Windows</a>' : button("Executar","play",'data-action="run"',"primary") + button("Verificar","checks",'data-action="check"')}
     ${button("Avaliar com IA","spark",'data-action="grade-code"',"soft")}

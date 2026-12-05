@@ -1,7 +1,9 @@
 (() => {
   const supportedKinds = new Set(["read","quiz","recall","run","check","review","solution","question","ask","grade","ai_error"]);
   const initial = {progress:{}, settings:{provider:"claude", ai:{}}, events:[]};
-  const ready = fetch("./curso.json").then(response => {
+  const courseUrl = new URL("./curso.json", location.href);
+  if (document.currentScript?.src) courseUrl.search = new URL(document.currentScript.src).search;
+  const ready = fetch(courseUrl).then(response => {
     if (!response.ok) throw new Error("O conteúdo do curso não está disponível.");
     return response.json();
   });
@@ -88,7 +90,7 @@
     const recent = data.events.slice(-16);
     const previous = new Map([...recent,...data.events.filter(e=>e.lesson===lesson.id).slice(-7)].map(e=>[e.id,e]));
     const context = {
-      licoes:[lesson,...related].map(l=>({titulo:l.title,explicacao:l.sections,exemplo:l.example,enunciado:l.lab.task,questao:l.recall.prompt})),
+      licoes:[lesson,...related].map(l=>({titulo:l.title,explicacao:l.sections,exemplo:l.example,enunciado:l.lab.task,contrato:l.lab.contract,questao:l.recall.prompt})),
       progresso:Object.fromEntries(Object.entries(data.progress).map(([id,p])=>[id,{read:p.read,quiz:p.quiz,recall:p.recall,lab:p.lab}])),
       atividades:[...previous.values()].map(e=>({aula:e.lesson,tipo:e.kind,registro:JSON.stringify(e.data).slice(0,1800)})),
       codigo:code, resposta:answer,
@@ -110,7 +112,7 @@
       const modules = course.modules.map(m=>({...m,lessons:m.lessons.map(l=>({...l,
         quiz:{prompt:l.quiz.prompt,options:l.quiz.options},
         recall:{prompt:l.recall.prompt},
-        lab:{language:l.lab.language,task:l.lab.task,starter:l.lab.starter,terminal:l.lab.terminal},
+        lab:{language:l.lab.language,task:l.lab.task,contract:l.lab.contract,starter:l.lab.starter,terminal:l.lab.terminal},
       }))}));
       return {modules, state:snapshot(await stored(),first), token:"browser", providers:course.providers, tools:{git:false,powershell:false}};
     }
