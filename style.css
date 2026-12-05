@@ -9,6 +9,18 @@
 .lab-contract ul{list-style:none;display:grid;gap:3px;margin:0;padding:0}
 .lab-contract code{font-family:var(--mono);overflow-wrap:anywhere}
 
+.study-section + .study-section { margin-top: 1.35rem; }
+.study-section p { line-height: 1.68; }
+.study-section p code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #f1edf9;
+  color: #40316a;
+  font: 0.92em var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .code-help { margin-top: 5px; color: #52526a; font-size: 11px; }
 .code-help kbd { font: 10px var(--mono); color: #504079; }
 .code-suggestions {

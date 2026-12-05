@@ -174,11 +174,21 @@ function renderTrack() {
   return heading(m.title, m.summary, tile(m.icon,shades[modules.indexOf(m)])) +
     `<section class="panel" style="margin-bottom:14px"><h2>Seu progresso</h2><p class="subtle">${moduleDone(m)} de ${m.lessons.length} lições concluídas · ${time} minutos estimados</p><div style="margin-top:10px">${bar(ratio(moduleDone(m),m.lessons.length))}</div></section><div class="list">${m.lessons.map(l => lessonLink(l)).join("")}</div>`;
 }
+function studySection(section) {
+  const paragraphs = section.text.split(/\n{2,}/).map(paragraph => {
+    const parts = paragraph.split("`").map((part, index) =>
+      index % 2 ? `<code>${esc(part)}</code>` : esc(part)
+    );
+    return `<p>${parts.join("")}</p>`;
+  });
+  return `<section class="study-section"><h3>${esc(section.title)}</h3>${paragraphs.join("")}</section>`;
+}
+
 function studyContent(l) {
   const p = progressOf(l);
   const terminalExample = l.id === "win-rede" || l.id === "sql-server";
   return `<div class="prose">
-    ${l.sections.map(s => `<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>`).join("")}
+    ${l.sections.map(studySection).join("")}
     <div class="example"><div class="code-head"><span>Exemplo · ${esc(l.id === "win-rede" ? "PowerShell" : l.id === "sql-server" ? "T-SQL" : languageNames[l.lab.language])}</span>
     ${terminalExample ? "" : '<button class="btn soft" type="button" data-action="example" title="Coloca o exemplo no editor">Testar exemplo</button>'}</div><pre>${esc(l.example)}</pre></div>
     <div class="application"><strong>Na prática</strong><br>${esc(l.scenario)}</div>
